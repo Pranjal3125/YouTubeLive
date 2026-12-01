@@ -15,8 +15,8 @@ prefix: "<dark_gray>[<red>YouTube</red><white>Live</white>]</dark_gray> "
 
 tag:
   # Shown while a streamer is live. Returned by %youtubelive_tag% (empty string when offline).
-  # Keep the trailing space so it sits nicely before the player name in TAB.
-  text: "<#FF0000>[</#FF0000><white>LIVE on YouTube</white><#FF0000>]</#FF0000> "
+  # Leading space keeps it cleanly separated after the player name as a suffix (tabsuffix / tagsuffix).
+  text: " <#FF0000>[</#FF0000><white>LIVE on YT</white><#FF0000>]</#FF0000>"
   # Output format of %youtubelive_tag%:
   #   LEGACY_AMPERSAND -> &c / &#RRGGBB (recommended for TAB and most chat plugins)
   #   LEGACY_SECTION   -> §c / §x§R§R§G§G§B§B
@@ -132,16 +132,22 @@ gui:
 luckperms:
   enabled: true
   # group       -> adds/removes inheritance of the group below (rank & primary group untouched)
+  # meta-suffix -> adds/removes a single suffix node on the user
   # meta-prefix -> adds/removes a single prefix node on the user
   mode: group
   group: yt-live
-  # Creates the group (with the prefix below) on startup if it does not exist yet. Never overwrites an existing group.
+  # Creates the group (with the suffix/prefix below) on startup if it does not exist yet. Never overwrites an existing group.
   create-group-if-missing: true
-  group-prefix: "&c[LIVE on YouTube] &r"
+  group-prefix: ""
   group-prefix-priority: 1000
+  group-suffix: " &c[&fLIVE on YT&c]"
+  group-suffix-priority: 1000
   # Used when mode = meta-prefix
-  prefix: "&c[LIVE on YouTube] &r"
+  prefix: "&c[LIVE on YT] &r"
   prefix-priority: 1000
+  # Used when mode = meta-suffix
+  suffix: " &c[&fLIVE on YT&c]"
+  suffix-priority: 1000
 
 # ---------------------------------------------------------------------
 #  Messages

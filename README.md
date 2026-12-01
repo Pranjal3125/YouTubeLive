@@ -37,17 +37,20 @@ mvn -B clean package
 The compiled plugin jar is output to `target/YouTubeLive-1.0.0.jar`.
 
 ## LuckPerms & TAB Setup
-1. **LuckPerms:** By default (`luckperms.mode: group`, `create-group-if-missing: true`), the plugin creates the `yt-live` group automatically. Or create it manually:
+1. **LuckPerms:** By default (`luckperms.mode: group`, `create-group-if-missing: true`), the plugin creates the `yt-live` group automatically with the `[LIVE on YT]` suffix (leaving your rank prefix like `Admin` intact). Or create it manually:
    ```text
    /lp creategroup yt-live
-   /lp group yt-live meta setprefix 1000 "&c[LIVE on YouTube] &r"
+   /lp group yt-live meta setsuffix 1000 " &c[&fLIVE on YT&c]"
    ```
+   *(Prefer direct user suffix without a group? Set `luckperms.mode: meta-suffix` in `config.yml`.)*
    Grant streamers `youtubelive.use` and admins `youtubelive.admin`.
-2. **TAB (`plugins/TAB/groups.yml`):** Prepend `%youtubelive_tag%` in `_DEFAULT_` (and any group overrides):
+2. **TAB (`plugins/TAB/groups.yml`):** Append `%youtubelive_tag%` to `tabsuffix` and `tagsuffix` in `_DEFAULT_` (and any group overrides) so it renders as `Admin Lords_Pranjal [LIVE on YT]`:
    ```yaml
    _DEFAULT_:
-     tabprefix: "%youtubelive_tag%%luckperms-prefix%"
-     tagprefix: "%youtubelive_tag%%luckperms-prefix%"
+     tabprefix: "%luckperms-prefix%"
+     tagprefix: "%luckperms-prefix%"
+     tabsuffix: "%youtubelive_tag%"
+     tagsuffix: "%youtubelive_tag%"
      customtabname: "%player%"
      customtagname: "%player%"
    ```

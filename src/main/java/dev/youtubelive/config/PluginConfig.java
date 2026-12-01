@@ -65,8 +65,10 @@ public record PluginConfig(
 
     public record LuckPermsSettings(boolean enabled, Mode mode, String group, boolean createGroupIfMissing,
                                     String groupPrefix, int groupPrefixPriority,
-                                    String prefix, int prefixPriority) {
-        public enum Mode { GROUP, META_PREFIX }
+                                    String groupSuffix, int groupSuffixPriority,
+                                    String prefix, int prefixPriority,
+                                    String suffix, int suffixPriority) {
+        public enum Mode { GROUP, META_PREFIX, META_SUFFIX }
     }
 
     public static PluginConfig load(FileConfiguration c, Logger log) {
@@ -148,7 +150,9 @@ public record PluginConfig(
                 c.getBoolean("luckperms.enabled", true), mode, group,
                 c.getBoolean("luckperms.create-group-if-missing", true),
                 str(c, "luckperms.group-prefix"), c.getInt("luckperms.group-prefix-priority", 1000),
-                str(c, "luckperms.prefix"), c.getInt("luckperms.prefix-priority", 1000));
+                str(c, "luckperms.group-suffix"), c.getInt("luckperms.group-suffix-priority", 1000),
+                str(c, "luckperms.prefix"), c.getInt("luckperms.prefix-priority", 1000),
+                str(c, "luckperms.suffix"), c.getInt("luckperms.suffix-priority", 1000));
 
         return new PluginConfig(
                 str(c, "prefix"),
