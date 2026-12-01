@@ -1,0 +1,173 @@
+# =====================================================================
+#  YouTubeLive - configuration
+#  All text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
+#  Hex colors: <#FF0000>text</#FF0000>   Gradients: <gradient:#FF0000:#FF8800>text</gradient>
+#
+#  Placeholders available in messages:
+#    <prefix>  -> the prefix below
+#    <tag>     -> the live tag below
+#    <player>  -> streamer display name (inserted as plain text, never parsed)
+#    <url>     -> the stream URL (live) or channel URL (offline), clickable
+#    <link>    -> the clickable button from "chat-link" (ClickEvent.openUrl + HoverEvent.showText)
+# =====================================================================
+
+prefix: "<dark_gray>[<red>YouTube</red><white>Live</white>]</dark_gray> "
+
+tag:
+  # Shown while a streamer is live. Returned by %youtubelive_tag% (empty string when offline).
+  # Keep the trailing space so it sits nicely before the player name in TAB.
+  text: "<#FF0000>[</#FF0000><white>LIVE on YouTube</white><#FF0000>]</#FF0000> "
+  # Output format of %youtubelive_tag%:
+  #   LEGACY_AMPERSAND -> &c / &#RRGGBB (recommended for TAB and most chat plugins)
+  #   LEGACY_SECTION   -> §c / §x§R§R§G§G§B§B
+  #   MINIMESSAGE      -> raw MiniMessage string
+  #   PLAIN            -> no colors
+  placeholder-format: LEGACY_AMPERSAND
+
+# ---------------------------------------------------------------------
+#  Automatic YouTube live detection (NO API key, NO quota usage).
+#  The plugin fetches https://www.youtube.com/@handle/live asynchronously.
+# ---------------------------------------------------------------------
+check-interval-seconds: 60
+
+detection:
+  enabled: true
+  request-timeout-seconds: 15
+  # Max channels checked in parallel per polling cycle.
+  max-concurrent-requests: 3
+  # Consecutive "not live" results needed before an auto-detected stream is ended.
+  # Protects against YouTube hiccups. 2 x 60s = stream ends ~1-2 minutes after YouTube stops.
+  offline-confirmations: 2
+  user-agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  accept-language: "en-US,en;q=0.9"
+  # Skips the EU cookie consent wall so YouTube returns the full page.
+  consent-cookie: "CONSENT=YES+cb.20210328-17-p0.en+FX+999; SOCS=CAI"
+  debug: false
+
+# ---------------------------------------------------------------------
+#  Manual mode (/live <display_name> [stream_url])
+# ---------------------------------------------------------------------
+# If true, a manual live session ends when the streamer leaves and does not return within the grace period.
+auto-off-on-quit-manual: true
+# Grace period after a disconnect (internet drop / game crash). Reconnecting in time keeps everything active
+# without re-sending the start notification. 0 = end immediately on quit.
+manual-mode-quit-grace-period-seconds: 300
+
+off-command:
+  # After "/live off" the auto-detector will NOT re-announce the broadcast that was running.
+  # A NEW broadcast (different video) always triggers again, and suppression is cleared once YouTube reports offline.
+  # 0 = suppress until that broadcast ends.  >0 = suppression additionally expires after this many minutes.
+  suppress-cooldown-minutes: 0
+
+# ---------------------------------------------------------------------
+#  Announcements
+# ---------------------------------------------------------------------
+announcements:
+  start-enabled: true
+  start-message:
+    - ""
+    - "<#FF0000><bold>● LIVE</bold></#FF0000> <white><player></white> <gray>just went live on <#FF0000>YouTube</#FF0000>!</gray>"
+    - "<link> <dark_gray>|</dark_gray> <url>"
+    - ""
+  sound:
+    enabled: true
+    name: "minecraft:block.note_block.pling"
+    volume: 1.0
+    pitch: 1.2
+
+  reminder-enabled: true
+  # Repeats while the streamer stays live (25 minutes = 25 * 60 * 20 ticks).
+  reminder-interval-minutes: 25
+  reminder-message:
+    - "<#FF0000>●</#FF0000> <white><player></white> <gray>is still</gray> <#FF0000><bold>LIVE</bold></#FF0000> <gray>on YouTube!</gray> <link>"
+
+  end-enabled: false
+  end-message:
+    - "<gray><white><player></white>'s YouTube stream has ended. Thanks for watching!</gray>"
+
+# Clickable button inserted as <link>
+chat-link:
+  live-text: "<#FF0000><bold>[▶ Watch Live]</bold></#FF0000>"
+  live-hover: "<gray>Click to watch <white><player></white> live on YouTube!</gray><newline><dark_gray><url></dark_gray>"
+  channel-text: "<#FF0000><bold>[▶ Visit Channel]</bold></#FF0000>"
+  channel-hover: "<gray>Click to open <white><player></white>'s YouTube channel</gray><newline><dark_gray><url></dark_gray>"
+  # Style of the plain clickable <url> text
+  url-style: "<#55AAFF><underlined>"
+
+# ---------------------------------------------------------------------
+#  Streamers GUI (/streams or /live gui)
+# ---------------------------------------------------------------------
+gui:
+  title: "<dark_gray>▶ </dark_gray><#FF0000>YouTube</#FF0000> <dark_gray>Streamers</dark_gray>"
+  # 18, 27, 36, 45 or 54. The bottom row is used for navigation.
+  size: 54
+  filler-material: GRAY_STAINED_GLASS_PANE
+  live-name: "<#FF0000><bold><player></bold></#FF0000>"
+  live-lore:
+    - "<#FF0000>● LIVE on YouTube</#FF0000>"
+    - ""
+    - "<yellow>Click to watch the live stream!</yellow>"
+  offline-name: "<gray><player></gray>"
+  offline-lore:
+    - "<dark_gray>Offline</dark_gray>"
+    - ""
+    - "<yellow>Click to visit their YouTube channel!</yellow>"
+  no-channel-lore:
+    - "<dark_gray>Offline</dark_gray>"
+    - ""
+    - "<red>No YouTube channel linked yet.</red>"
+  previous-page: "<yellow>« Previous page</yellow>"
+  next-page: "<yellow>Next page »</yellow>"
+  info-name: "<white>YouTube Streamers</white>"
+  info-lore:
+    - "<#FF0000><live></#FF0000> <gray>live now</gray>"
+    - "<white><total></white> <gray>registered</gray>"
+    - "<gray>Page <white><page></white>/<white><pages></white></gray>"
+  click-message-live: "<prefix><white><player></white> <gray>is live right now!</gray> <link>"
+  click-message-offline: "<prefix><gray>Visit <white><player></white>'s channel:</gray> <link>"
+
+# ---------------------------------------------------------------------
+#  LuckPerms integration
+# ---------------------------------------------------------------------
+luckperms:
+  enabled: true
+  # group       -> adds/removes inheritance of the group below (rank & primary group untouched)
+  # meta-prefix -> adds/removes a single prefix node on the user
+  mode: group
+  group: yt-live
+  # Creates the group (with the prefix below) on startup if it does not exist yet. Never overwrites an existing group.
+  create-group-if-missing: true
+  group-prefix: "&c[LIVE on YouTube] &r"
+  group-prefix-priority: 1000
+  # Used when mode = meta-prefix
+  prefix: "&c[LIVE on YouTube] &r"
+  prefix-priority: 1000
+
+# ---------------------------------------------------------------------
+#  Messages
+# ---------------------------------------------------------------------
+messages:
+  no-permission: "<prefix><red>You don't have permission to do that.</red>"
+  players-only: "<prefix><red>Only players can use this command.</red>"
+  help:
+    - "<prefix><white>YouTubeLive commands:</white>"
+    - "<gray>/live setchannel <url|@handle></gray> <dark_gray>-</dark_gray> <white>link your YouTube channel</white>"
+    - "<gray>/live <display_name> [stream_url]</gray> <dark_gray>-</dark_gray> <white>go live manually</white>"
+    - "<gray>/live off</gray> <dark_gray>-</dark_gray> <white>stop live mode</white>"
+    - "<gray>/streams</gray> <dark_gray>|</dark_gray> <gray>/live gui</gray> <dark_gray>-</dark_gray> <white>open the streamers GUI</white>"
+    - "<gray>/live reload</gray> <dark_gray>-</dark_gray> <white>reload config & data (admin)</white>"
+  setchannel-usage: "<prefix><red>Usage: /live setchannel <youtube_channel_url_or_@handle></red>"
+  invalid-channel: "<prefix><red>That is not a valid YouTube channel. Use e.g. <white>@YourHandle</white> or <white>https://www.youtube.com/channel/UC...</white></red>"
+  channel-set: "<prefix><green>Your YouTube channel was linked:</green> <url> <gray>(live status is detected automatically)</gray>"
+  invalid-url: "<prefix><red>The stream URL must be a valid youtube.com or youtu.be link.</red>"
+  name-too-long: "<prefix><red>Display name is too long (max 32 characters).</red>"
+  no-url: "<prefix><red>No stream URL given and no channel linked. Use <white>/live setchannel <channel></white> first or add a URL.</red>"
+  live-started: "<prefix><green>You are now LIVE on YouTube!</green> <url>"
+  live-updated: "<prefix><green>Your live info was updated (no new announcement was sent).</green>"
+  live-off: "<prefix><yellow>Live mode turned off. Your live tag was removed.</yellow>"
+  not-live: "<prefix><red>You are not live right now.</red>"
+  auto-ended: "<prefix><gray>Your YouTube stream ended - your live tag was removed.</gray>"
+  auto-detected: "<prefix><green>Your YouTube stream was detected automatically.</green> <url>"
+  welcome-back: "<prefix><green>Welcome back! You are still live - nothing was interrupted.</green>"
+  no-channel: "<prefix><red><player> has not linked a YouTube channel yet.</red>"
+  reloaded: "<prefix><green>YouTubeLive reloaded.</green>"

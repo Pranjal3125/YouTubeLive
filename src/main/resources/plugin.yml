@@ -1,0 +1,28 @@
+name: YouTubeLive
+version: '${project.version}'
+main: dev.youtubelive.YouTubeLivePlugin
+api-version: '26.2'
+description: YouTube live detection, clickable announcements, streamer GUI, LuckPerms + PlaceholderAPI (TAB) integration.
+authors: [YouTubeLive]
+website: https://www.youtube.com
+load: POSTWORLD
+softdepend: [LuckPerms, PlaceholderAPI]
+
+commands:
+  live:
+    description: Manage your YouTube live status.
+    usage: "/live <setchannel <url|@handle>|off|gui|reload|<display_name> [stream_url]>"
+  streams:
+    description: Open the YouTube streamers GUI.
+    usage: /streams
+    aliases: [ytstreams]
+
+permissions:
+  youtubelive.use:
+    description: Link a YouTube channel and use /live, /live off.
+    default: op
+  youtubelive.admin:
+    description: Reload YouTubeLive.
+    default: op
+    children:
+      youtubelive.use: true
